@@ -1,0 +1,10 @@
+HAMBRE CARMESÍ 0.4 (Minecraft 1.20.1, Forge 47, Java 17)
+
+1. Descargá el MDK de Forge 1.20.1 desde files.minecraftforge.net y descomprimilo.
+2. Copiá encima todo el contenido de esta carpeta (reemplazá lo que pida) y borrá src/main/java/com/example.
+3. Probar:   gradlew runClient     (en Linux/Mac: ./gradlew)
+4. Compilar: gradlew build         -> el jar queda en build/libs/
+5. Para jugarlo fuera del entorno de desarrollo, poné en mods/ tu jar y también playerAnimator (Forge 1.20.1).
+
+Controles: R despliega o guarda, G cambia de tipo. Clic izquierdo (al aire o a un mob) ataca.
+El ataque necesita más de 3 muslitos de hambre.
