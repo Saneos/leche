@@ -12,7 +12,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.8'
-           - name: Descomprimir
+      - name: Descomprimir
         run: |
           sudo apt-get update && sudo apt-get install -y unar
           for z in *.rar *.zip; do if [ -f "$z" ]; then unar -f -o extraido "$z"; fi; done
