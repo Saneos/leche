@@ -12,12 +12,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.8'
-      - name: Compilar
+      - name: Ordenar archivos
         run: |
-          unzip -o hambrecarmesi-0.4.zip -d proyecto
-          cd proyecto/hambrecarmesi
-          gradle build --no-daemon
+          find . -type f -not -path './.git*' -not -path './proyecto/*' > /tmp/lista
+          P=proyecto; R=$P/src/main/resources; A=$R/assets/hambrecarmesi
+          mkdir -p $R/META-INF $A/textures/entity $A/lang $A/player_animation $A/models/item $R/data/hambrecarmesi/forge/biome_modifier
+          while IFS= read -r f; do
+            n=$(basename "$f")
+            case "$n" in
+              *.java) pkg=$(sed -n 's/^package \([a-z.]*\);.*/\1/p' "$f"); d=$P/src/main/java/$(echo "$pkg" | tr . /); mkdir -p "$d"; cp "$f" "$d/";;
+              settings.gradle|build.gradle|gradle.properties) cp "$f" $P/;;
+              mods.toml) cp "$f" $R/META-INF/;;
+              pack.mcmeta) cp "$f" $R/;;
+              *.png) cp "$f" $A/textures/entity/;;
+              es_es.json|es_ar.json|en_us.json) cp "$f" $A/lang/;;
+              tajo.json) cp "$f" $A/player_animation/;;
+              voraz_spawn_egg.json) cp "$f" $A/models/item/;;
+              voraz.json) cp "$f" $R/data/hambrecarmesi/forge/biome_modifier/;;
+            esac
+          done < /tmp/lista
+          falta=0
+          for n in settings.gradle build.gradle gradle.properties mods.toml pack.mcmeta HambreCarmesi.java Red.java Combate.java Voraz.java Registro.java EstadoCliente.java EventosCliente.java RegistroCliente.java CapaEspolones.java RendererVoraz.java tajo.json voraz.json voraz_spawn_egg.json es_es.json es_ar.json en_us.json espolon.png raiz.png ala.png guadana.png aguja.png rama.png mascara.png piedra.png voraz.png; do
+            [ -n "$(find $P -name $n)" ] || { echo "FALTA: $n"; falta=1; }
+          done
+          [ $falta = 0 ]
+      - name: Compilar
+        run: cd proyecto && gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: mod-jar
-          path: proyecto/hambrecarmesi/build/libs/*.jar
+          path: proyecto/build/libs/*.jar
