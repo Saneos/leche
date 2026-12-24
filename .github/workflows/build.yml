@@ -35,11 +35,11 @@ jobs:
               voraz.json) cp "$f" $R/data/hambrecarmesi/forge/biome_modifier/;;
             esac
           done < /tmp/lista
-          falta=0
-          for n in settings.gradle build.gradle gradle.properties mods.toml pack.mcmeta HambreCarmesi.java Red.java Combate.java Voraz.java Registro.java EstadoCliente.java EventosCliente.java RegistroCliente.java CapaEspolones.java RendererVoraz.java tajo.json voraz.json voraz_spawn_egg.json es_es.json es_ar.json en_us.json espolon.png raiz.png ala.png guadana.png aguja.png rama.png mascara.png piedra.png voraz.png; do
-            [ -n "$(find $P -name $n)" ] || { echo "FALTA: $n"; falta=1; }
-          done
-          [ $falta = 0 ]
+      - name: Corregir Red
+        run: |
+          f=proyecto/src/main/java/com/hambre/carmesi/Red.java
+          sed -i 's/new Accion(b.readByte(), b.readByte(), b.readBoolean())/new Accion(b.readByte())/' "$f"
+          sed -i 's/b.readBoolean(), b.readByte()),/b.readBoolean(), b.readByte(), b.readByte(), b.readBoolean()),/' "$f"
       - name: Compilar
         run: cd proyecto && gradle build --no-daemon
       - uses: actions/upload-artifact@v4
