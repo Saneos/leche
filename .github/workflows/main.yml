@@ -1,0 +1,32 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.8'
+      - name: Compilar
+        run: |
+          sudo apt-get update && sudo apt-get install -y unar
+          echo "Archivos en el repositorio:"; ls
+          i=0
+          for z in *.zip *.rar; do
+            if [ -f "$z" ]; then i=$((i+1)); unar -q -f -o extraido/$i "$z"; fi
+          done
+          f=$(grep -rl "0.6.0" --include=build.gradle extraido | head -n 1)
+          if [ -z "$f" ] || [ ! -d "$(dirname "$f")/src" ]; then
+            echo "No encuentro la version 0.5 completa. Subi el comprimido 0.5"; exit 1
+          fi
+          cd "$(dirname "$f")"
+          gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-jar
+          path: extraido/**/build/libs/*.jar
