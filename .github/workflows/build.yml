@@ -12,9 +12,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.8'
-      - run: unzip -o hambrecarmesi-0.5.zip
-      - run: cd hambrecarmesi && gradle build --no-daemon
+      - name: Compilar
+        run: |
+          sudo apt-get update && sudo apt-get install -y unar
+          echo "Archivos en el repositorio:"; ls
+          i=0
+          for z in *.zip *.rar; do
+            if [ -f "$z" ]; then i=$((i+1)); unar -q -f -o extraido/$i "$z"; fi
+          done
+          f=$(grep -rl "0.5.0" --include=build.gradle extraido | head -n 1)
+          if [ -z "$f" ] || [ ! -d "$(dirname "$f")/src" ]; then
+            echo "No encuentro la version 0.5 completa. Subi el comprimido 0.5"; exit 1
+          fi
+          cd "$(dirname "$f")"
+          gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: mod-jar
-          path: hambrecarmesi/build/libs/*.jar
+          path: extraido/**/build/libs/*.jar
