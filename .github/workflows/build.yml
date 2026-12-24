@@ -20,7 +20,7 @@ jobs:
           for z in *.zip *.rar; do
             if [ -f "$z" ]; then i=$((i+1)); unar -q -f -o extraido/$i "$z"; fi
           done
-          f=$(grep -rl "0.6.0" --include=build.gradle extraido | head -n 1)
+          f=$(grep -rl "0.7.0" --include=build.gradle extraido | head -n 1)
           if [ -z "$f" ] || [ ! -d "$(dirname "$f")/src" ]; then
             echo "No encuentro la version 0.5 completa. Subi el comprimido 0.5"; exit 1
           fi
