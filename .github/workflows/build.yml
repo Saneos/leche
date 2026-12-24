@@ -12,37 +12,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.8'
-      - name: Descomprimir
-        run: |
-          sudo apt-get update && sudo apt-get install -y unar
-          for z in *.rar *.zip; do if [ -f "$z" ]; then unar -f -o extraido "$z"; fi; done
-      - name: Ordenar archivos
-        run: |
-          find . -type f -not -path './.git*' -not -path './proyecto/*' > /tmp/lista
-          P=proyecto; R=$P/src/main/resources; A=$R/assets/hambrecarmesi
-          mkdir -p $R/META-INF $A/textures/entity $A/lang $A/player_animation $A/models/item $R/data/hambrecarmesi/forge/biome_modifier
-          while IFS= read -r f; do
-            n=$(basename "$f")
-            case "$n" in
-              *.java) pkg=$(sed -n 's/^package \([a-z.]*\);.*/\1/p' "$f"); d=$P/src/main/java/$(echo "$pkg" | tr . /); mkdir -p "$d"; cp "$f" "$d/";;
-              settings.gradle|build.gradle|gradle.properties) cp "$f" $P/;;
-              mods.toml) cp "$f" $R/META-INF/;;
-              pack.mcmeta) cp "$f" $R/;;
-              *.png) cp "$f" $A/textures/entity/;;
-              es_es.json|es_ar.json|en_us.json) cp "$f" $A/lang/;;
-              tajo.json) cp "$f" $A/player_animation/;;
-              voraz_spawn_egg.json) cp "$f" $A/models/item/;;
-              voraz.json) cp "$f" $R/data/hambrecarmesi/forge/biome_modifier/;;
-            esac
-          done < /tmp/lista
-      - name: Corregir Red
-        run: |
-          f=proyecto/src/main/java/com/hambre/carmesi/Red.java
-          sed -i 's/new Accion(b.readByte(), b.readByte(), b.readBoolean())/new Accion(b.readByte())/' "$f"
-          sed -i 's/b.readBoolean(), b.readByte()),/b.readBoolean(), b.readByte(), b.readByte(), b.readBoolean()),/' "$f"
-      - name: Compilar
-        run: cd proyecto && gradle build --no-daemon
+      - run: unzip -o hambrecarmesi-0.5.zip
+      - run: cd hambrecarmesi && gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: mod-jar
-          path: proyecto/build/libs/*.jar
+          path: hambrecarmesi/build/libs/*.jar
